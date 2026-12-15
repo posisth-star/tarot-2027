@@ -411,8 +411,7 @@ main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 18px 60
   .seg-btn{flex:1}
   .zodiac-grid{grid-template-columns:repeat(6,1fr)}
   .zpoints{grid-template-columns:1fr}
-  .result-actions{grid-template-columns:1fr 1fr}
-  .result-actions .btn:first-child{grid-column:1 / -1}
+  .result-actions{grid-template-columns:1fr}
   .deck{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:9px}
 }
 @media (min-width:700px){

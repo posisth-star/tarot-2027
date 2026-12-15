@@ -411,7 +411,7 @@
       navigator.share({ title: "2027 " + z.name + " 운세", text: zodiacShareText(z), url: SITE_URL }).catch(function () {});
     });
 
-    box.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollToEl(box, 12);
   }
 
   function bindYear() {
