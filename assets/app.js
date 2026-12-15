@@ -154,7 +154,7 @@
       b.innerHTML =
         '<span class="inner">' +
         '<span class="face face-back"><span class="num">' + slot.pos + '</span><span class="glyph">✦</span></span>' +
-        '<span class="face face-front">' + (slot.reversed ? '<span class="rev">역</span>' : "") +
+        '<span class="face face-front" aria-hidden="true">' + (slot.reversed ? '<span class="rev">역</span>' : "") +
         cardArt(slot.card) + '<span class="cn">' + esc(slot.card.name) + "</span></span>" +
         "</span>";
       b.addEventListener("click", function () { pick(i, b); });
@@ -173,6 +173,9 @@
     slot.taken = true;
     state.drawn.push(slot);
     btn.classList.add("flipped", "picked");
+    var front = btn.querySelector(".face-front");
+    if (front) front.removeAttribute("aria-hidden");
+    btn.setAttribute("aria-label", "뽑은 카드 " + slot.pos + " — " + slot.card.name + (slot.reversed ? " (역방향)" : " (정방향)"));
     buzz(10);
     setTimeout(function () { btn.classList.add("drawn"); }, 900);
     updateDrawUI();
