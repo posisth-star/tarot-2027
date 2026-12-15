@@ -40,6 +40,11 @@
     toast._t = setTimeout(function () { t.classList.remove("show"); }, 2200);
   }
   function buzz(ms) { if (navigator.vibrate) { try { navigator.vibrate(ms || 8); } catch (e) {} } }
+  function scrollToEl(node, offset) {
+    if (!node) return;
+    var y = node.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - (offset || 14);
+    window.scrollTo({ top: y, behavior: "smooth" });
+  }
 
   function fieldLabel(key) {
     for (var i = 0; i < FIELDS.length; i++) if (FIELDS[i].key === key) return FIELDS[i].label;
@@ -63,7 +68,7 @@
         if (p) p.hidden = k !== name;
       });
       var panel = document.getElementById("panel-" + name);
-      if (panel) window.scrollTo({ top: panel.offsetTop - 70, behavior: "smooth" });
+      scrollToEl(panel, 64);
     });
   });
 
@@ -136,6 +141,8 @@
       deckEl.appendChild(b);
     });
     updateDrawUI();
+    var hint = $("#drawHint");
+    if (hint) hint.innerHTML = "22장이 뒤집혀 있습니다. <b>3장</b>을 눌러 뽑아 주세요.";
     var res = $("#tarotResult");
     if (res) { res.hidden = true; res.innerHTML = ""; }
   }
@@ -264,7 +271,7 @@
     var again = $("#againBtn");
     if (again) again.addEventListener("click", function () {
       buildDeck();
-      window.scrollTo({ top: $("#deck").offsetTop - 220, behavior: "smooth" });
+      scrollToEl($("#deck"), 140);
     });
 
     if (!updateOnly) {
