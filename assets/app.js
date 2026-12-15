@@ -52,6 +52,16 @@
   }
   function orientWord(rev) { return rev ? "역방향" : "정방향"; }
   function oKey(rev) { return rev ? "rv" : "up"; }
+  function hasJong(word) {
+    var s = String(word);
+    if (!s) return false;
+    var c = s.charCodeAt(s.length - 1);
+    if (c < 0xac00 || c > 0xd7a3) return false;
+    return (c - 0xac00) % 28 !== 0;
+  }
+  function josa(word, withJong, without) {
+    return String(word) + (hasJong(word) ? withJong : without);
+  }
 
   /* ---------- tabs ---------- */
   var tabs = document.querySelectorAll(".tab");
@@ -185,7 +195,7 @@
   function oneLineAdvice(drawn, field) {
     var kw = drawn.map(function (d) { var o = d.card[oKey(d.reversed)]; return o.kw[0]; });
     var rev = drawn.filter(function (d) { return d.reversed; }).length;
-    var open = "‘" + kw[0] + "’에서 시작해 ‘" + kw[1] + "’를 지나 ‘" + kw[2] + "’로 흐르는 2027년입니다. ";
+    var open = "‘" + kw[0] + "’에서 시작해 ‘" + josa(kw[1], "을", "를") + "’ 지나 ‘" + kw[2] + "’로 흐르는 2027년입니다. ";
     var closers = [
       "세 장 모두 정방향이니, 망설이던 일을 지금 시작하기에 가장 좋은 흐름입니다.",
       "한 장의 역방향은 잠깐의 정체를 뜻합니다. 속도보다 방향을 확인하며 가세요.",
@@ -275,7 +285,7 @@
     });
 
     if (!updateOnly) {
-      box.scrollIntoView({ behavior: "smooth", block: "start" });
+      scrollToEl(box, 12);
     }
   }
 

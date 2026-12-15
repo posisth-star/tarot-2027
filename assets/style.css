@@ -201,7 +201,7 @@ main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 18px 60
   color:#4a3712;
   box-shadow:0 6px 18px rgba(0,0,0,.35);
 }
-.face-front svg{width:58%;height:58%;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+.face-front svg{width:62%;height:62%;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
 .face-front .cn{
   font-family:var(--serif);font-size:10px;font-weight:700;letter-spacing:-.04em;
   margin-top:5px;line-height:1.15;word-break:keep-all;text-align:center;
@@ -210,8 +210,8 @@ main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 18px 60
 .face-front .rev{
   position:absolute;top:4px;right:5px;font-size:9px;color:#8c2f2f;font-weight:700;
 }
-.tcard.drawn{opacity:.35;pointer-events:none}
-.tcard.drawn .inner{transform:rotateY(180deg)}
+.tcard.drawn{opacity:1;pointer-events:none}
+.tcard.drawn .face-front{border-color:var(--gold);box-shadow:0 0 0 1px rgba(217,180,94,.9),0 6px 20px rgba(217,180,94,.22)}
 .tcard.picked:not(.flipped){outline:1px solid var(--gold)}
 
 /* draw bar */
@@ -263,7 +263,7 @@ main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 18px 60
   text-align:center;padding-bottom:10px;
 }
 .rcard .art{
-  aspect-ratio:.78;display:flex;align-items:center;justify-content:center;
+  height:clamp(112px,22vw,168px);display:flex;align-items:center;justify-content:center;
   background:linear-gradient(170deg,#f6efdd,#e7d9b8);color:#4a3712;position:relative;
 }
 .rcard .art svg{width:60%;height:60%;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
