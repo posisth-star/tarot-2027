@@ -17,10 +17,10 @@
    - 출생연도 입력 또는 12띠 직접 선택
    - 2027 키워드 · 총운 · 재물 · 연애 · 직장 · 행운의 색·숫자
 3. **수익 연결(CTA)**
-   - 결과 하단에서 두 전자책으로 연결
-   - 「타로 78장 셀프 리딩 가이드」 https://posisthuser.gumroad.com/l/tarot-78-self-reading-guide ($9)
-   - 「2027 정미년 12띠 총람」 https://posisthuser.gumroad.com/l/2027-zodiac-fortune-ko ($9)
-   - 국내는 크몽 https://kmong.com/@푸른연예인8381
+   - 결과 하단에서 두 전자책으로 연결 (국내 기본 = 크몽, 해외 대안 = Gumroad)
+   - 「타로 78장 셀프 리딩 가이드」 크몽 https://kmong.com/gig/926243 (15,000원) · Gumroad https://posisthuser.gumroad.com/l/tarot-78-self-reading-guide ($9)
+   - 「2027 정미년 12띠 총람」 크몽 https://kmong.com/gig/926165 (12,000원) · Gumroad https://posisthuser.gumroad.com/l/2027-zodiac-fortune-ko ($9)
+   - 크몽 프로필(두 상품 모음): https://kmong.com/@푸른연예인8381
 
 ## 화면 캡처
 
