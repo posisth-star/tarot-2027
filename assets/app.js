@@ -4,7 +4,6 @@
 
   var TAROT = window.TAROT || [];
   var FIELDS = window.FIELDS || [];
-  var ZODIAC = window.ZODIAC || [];
   var SITE_URL = "https://posisth-star.github.io/tarot-2027/";
 
   var FAN_SIZE = 23;     /* 한 화면에 펼쳐 보이는 카드 수 */
@@ -15,10 +14,10 @@
   var COURT_GLYPH = { 11: "u-feather", 12: "u-helm", 13: "u-tiara", 14: "u-crown" };
   var SUIT_LABEL = { wands: "완즈", cups: "컵", swords: "소드", pentacles: "펜타클" };
 
-  /* 타로 4단계: 홈 → 분야 → 카드 뽑기 → 결과 / 띠별 2단계: 태어난 해 → 결과 */
+  /* 타로 4단계: 홈 → 분야 → 카드 뽑기 → 결과 / 사주 2단계: 정보 입력 → 사주풀이 결과 */
   var FLOWS = {
     tarot: ["s-home", "s-field", "s-pick", "s-result"],
-    zodiac: ["s-zyear", "s-zresult"]
+    saju: ["s-saju-input", "s-saju-result"]
   };
 
   var state = {
@@ -191,7 +190,7 @@
       goTo("tarot", state.idx - 1, { dir: "back" });
     } else {
       if (state.idx === 0) { goTo("tarot", 0, { dir: "back" }); return; }
-      goTo("zodiac", state.idx - 1, { dir: "back" });
+      goTo("saju", state.idx - 1, { dir: "back" });
     }
   }
 
@@ -209,8 +208,8 @@
       }
     } else if (screenId === "s-result") {
       renderResult();
-    } else if (screenId === "s-zresult") {
-      renderZodiac(state.zodiacIdx);
+    } else if (screenId === "s-saju-result") {
+      if (window.SAJU_UI) window.SAJU_UI.render();
     }
   }
 
@@ -526,123 +525,6 @@
     }
   }
 
-  /* ---------- 12띠 운세 ---------- */
-  function zodiacIndexForYear(y) {
-    return ((y - 4) % 12 + 12) % 12;
-  }
-
-  function buildZodiacGrid() {
-    var wrap = $("#zodiacGrid");
-    if (!wrap) return;
-    wrap.innerHTML = "";
-    ZODIAC.forEach(function (z, i) {
-      var b = el("button", "zbtn", esc(z.name));
-      b.type = "button";
-      b.setAttribute("data-z", String(i));
-      b.setAttribute("aria-pressed", "false");
-      b.addEventListener("click", function () { buzz(6); openZodiac(i); });
-      wrap.appendChild(b);
-    });
-  }
-  function syncZodiacTiles() {
-    $all("#zodiacGrid .zbtn").forEach(function (c, i) {
-      var on = i === state.zodiacIdx;
-      c.classList.toggle("is-active", on);
-      c.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-  }
-  function openZodiac(i) {
-    if (!ZODIAC[i]) return;
-    state.zodiacIdx = i;
-    syncZodiacTiles();
-    goTo("zodiac", 1);
-  }
-
-  function zodiacShareText(z) {
-    return [
-      "🎄 2027 정미년 " + z.name + " 운세",
-      "키워드: " + z.kw.join(" · "),
-      z.summary,
-      "💰 재물 — " + z.money,
-      "♡ 연애 — " + z.love,
-      "⌘ 직장 — " + z.work,
-      "행운의 색 " + z.color + " · 숫자 " + z.number,
-      "",
-      "무료로 내 띠 운세 보기 → " + SITE_URL
-    ].join("\n");
-  }
-
-  function renderZodiac(i) {
-    var z = ZODIAC[i];
-    var box = $("#zodiacBody");
-    if (!z || !box) return;
-    var html = "";
-    html += '<div class="zhead">';
-    html += '<p class="eyebrow">STEP 2 · ZODIAC READING</p>';
-    html += '<div class="sign">2027 · 정미년 · 붉은 양의 해</div>';
-    html += "<h2>" + esc(z.name) + " 2027 운세</h2>";
-    html += '<div class="years">' + esc(z.years) + "년생</div>";
-    html += "</div>";
-    html += '<div class="kw">' + z.kw.map(function (k) { return "<span>" + esc(k) + "</span>"; }).join("") + "</div>";
-    html += '<div class="zsummary">' + esc(z.summary) + "</div>";
-    html += '<div class="zpoints">';
-    html += '<div class="zpoint"><h4><span class="ic">◈</span>재물운</h4><p>' + esc(z.money) + "</p></div>";
-    html += '<div class="zpoint"><h4><span class="ic">♡</span>연애·인간관계</h4><p>' + esc(z.love) + "</p></div>";
-    html += '<div class="zpoint"><h4><span class="ic">⌘</span>직장·일</h4><p>' + esc(z.work) + "</p></div>";
-    html += "</div>";
-    html += '<div class="zluck">';
-    html += '<div><small>LUCKY COLOR</small><b><span class="swatch" style="background:' + esc(z.hex) + '"></span>' + esc(z.color) + "</b></div>";
-    html += '<div><small>LUCKY NUMBER</small><b>' + esc(z.number) + "</b></div>";
-    html += "</div>";
-    html += '<div class="advice-box"><p class="eyebrow">ONE LINE ADVICE</p><p>' + esc(z.advice) + "</p></div>";
-    html += '<div class="result-actions">';
-    html += '<button class="btn btn-outline btn-sm" type="button" id="zCopy">내 띠 운세 복사하기</button>';
-    if (navigator.share) html += '<button class="btn btn-outline btn-sm" type="button" id="zShare">공유하기</button>';
-    html += "</div>";
-    html += '<div class="cta-mini">';
-    html += '<p class="eyebrow">HOLIDAY GIFT</p>';
-    html += "<h3>2027 정미년, 띠별 총람으로 더 자세히</h3>";
-    html += '<div class="cta-list">';
-    html += '<a class="cta-item" href="https://kmong.com/gig/926165" target="_blank" rel="noopener"><span class="cta-dot"></span><div><b>2027 정미년 12띠 총람</b><small>12띠별 총운·재물·직장·연애·건강 + 월별 흐름 · 42쪽 PDF · 크몽 12,000원</small></div><span class="cta-arrow">→</span></a>';
-    html += '<a class="cta-item" href="https://kmong.com/gig/926243" target="_blank" rel="noopener"><span class="cta-dot"></span><div><b>타로 78장 셀프 리딩 가이드</b><small>78장 정·역방향 해석 + 5가지 스프레드 · 41쪽 PDF · 크몽 15,000원</small></div><span class="cta-arrow">→</span></a>';
-    html += "</div>";
-    html += '<a class="btn btn-gold btn-sm" href="https://kmong.com/@푸른연예인8381" target="_blank" rel="noopener">국내 · 크몽에서 바로 구매</a>';
-    html += '<a class="btn btn-outline btn-sm" href="https://posisthuser.gumroad.com" target="_blank" rel="noopener">해외 · 즉시 다운로드 (Gumroad · $9)</a>';
-    html += "</div>";
-    box.innerHTML = html;
-    box.scrollTop = 0;
-
-    var c = $("#zCopy");
-    if (c) c.addEventListener("click", function () { copyText(zodiacShareText(z)); });
-    var s = $("#zShare");
-    if (s) s.addEventListener("click", function () {
-      navigator.share({ title: "2027 " + z.name + " 운세", text: zodiacShareText(z), url: SITE_URL }).catch(function () {});
-    });
-  }
-
-  function bindYear() {
-    var input = $("#birthYear");
-    var btn = $("#yearBtn");
-    if (!input || !btn) return;
-    function run() {
-      var v = parseInt(String(input.value).replace(/[^0-9]/g, ""), 10);
-      if (!v || v < 1900 || v > 2027) {
-        toast("출생연도를 4자리로 입력해 주세요 (1900~2027)");
-        input.focus();
-        return;
-      }
-      var idx = zodiacIndexForYear(v);
-      var note = $("#yearNote");
-      if (note) note.textContent = v + "년생은 " + ZODIAC[idx].name + "입니다.";
-      openZodiac(idx);
-    }
-    btn.addEventListener("click", run);
-    input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); run(); } });
-    input.addEventListener("input", function () {
-      if (input.value.length > 4) input.value = input.value.slice(0, 4);
-    });
-  }
-
   /* ---------- 부채꼴 덱 스와이프 / 키보드 / 화살표 ---------- */
   function bindFanControls() {
     var wrap = $("#fanWrap");
@@ -765,16 +647,15 @@
   function init() {
     initSnow();
     buildFieldList();
-    buildZodiacGrid();
     buildDots();
-    bindYear();
     bindFanControls();
     updateChrome();
+    if (window.SAJU_UI) window.SAJU_UI.init({ goTo: goTo, toast: toast, buzz: buzz, copyText: copyText });
 
     var startBtn = $("#startBtn");
     if (startBtn) startBtn.addEventListener("click", function () { buzz(6); goTo("tarot", 1); });
-    var zodiacEntry = $("#zodiacEntry");
-    if (zodiacEntry) zodiacEntry.addEventListener("click", function () { buzz(6); goTo("zodiac", 0); });
+    var sajuEntry = $("#sajuEntry");
+    if (sajuEntry) sajuEntry.addEventListener("click", function () { buzz(6); goTo("saju", 0); });
     var backBtn = $("#backBtn");
     if (backBtn) backBtn.addEventListener("click", goBack);
     var toPick = $("#toPickBtn");
@@ -786,10 +667,8 @@
     });
     var again = $("#againBtn");
     if (again) again.addEventListener("click", function () { goTo("tarot", 1); });
-    var zAgain = $("#zAgainBtn");
-    if (zAgain) zAgain.addEventListener("click", function () { goTo("zodiac", 0, { dir: "back" }); });
-
-    if (location.hash === "#zodiac") goTo("zodiac", 0);
+    var sAgain = $("#sajuAgainBtn");
+    if (sAgain) sAgain.addEventListener("click", function () { goTo("saju", 0, { dir: "back" }); });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

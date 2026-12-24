@@ -85,7 +85,7 @@ def main():
 
     # 서브 타이틀 (골드)
     f_subtitle = ImageFont.truetype(SERIF, 52)
-    shadow_text(base, d, (W / 2, 232), "2027 신년 운세 & 띠별 운세", f_subtitle, GOLD_B + (255,), anchor="ma", blur=8, offset=(0, 4))
+    shadow_text(base, d, (W / 2, 232), "2027 신년 운세 & 사주풀이", f_subtitle, GOLD_B + (255,), anchor="ma", blur=8, offset=(0, 4))
 
     # 별 장식 구분선
     cy = 322
@@ -97,7 +97,7 @@ def main():
 
     # 설명 문구
     f_sub = ImageFont.truetype(SANS, 27)
-    sub = "78장 풀 덱에서 마음이 가는 한 장을 뽑는 홀리데이 무료 타로"
+    sub = "78장 풀 덱 타로 한 장 + 2027 정미년 사주풀이 · 무료"
     shadow_text(base, d, (W / 2, 352), sub, f_sub, (228, 222, 205, 255), anchor="ma", blur=6, offset=(0, 3))
 
     # 하단 URL 알약
@@ -130,7 +130,7 @@ def main():
     sd.line([315 + 24, 378, 315 + 120, 378], fill=GOLD + (140,), width=1)
     star4(sd, 315, 378, 12, GOLD + (240,), 2)
     f_sq_sub = ImageFont.truetype(SANS, 23)
-    shadow_text(sq, sd, (315, 408), "2027 신년 운세 & 띠별 운세", f_sq_sub, (232, 226, 210, 255), anchor="ma", blur=6, offset=(0, 3))
+    shadow_text(sq, sd, (315, 408), "2027 신년 운세 & 사주풀이", f_sq_sub, (232, 226, 210, 255), anchor="ma", blur=6, offset=(0, 3))
     sq.convert("RGB").quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(os.path.join(OUT, "share-thumb.png"), "PNG", optimize=True)
     print("saved share-thumb.png", sq.size, os.path.getsize(os.path.join(OUT, "share-thumb.png")) // 1024, "KB")
 
