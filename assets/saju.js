@@ -472,7 +472,7 @@
       '<span class="un-chip"><small>지지 未 미토 (본기 己)</small><b>' + esc(a.gods.y2027.branch) + '</b><em>' + esc(D.tenGods[a.gods.y2027.branch]) + '</em></span>' +
       "</div>";
     html += '<p class="rsum">' + esc(y.sum) + '</p>';
-    html += '<p class="saju-foot">2027 정미년은 천간 <b>정화(丁)</b>와 지지 <b>미토(未)</b>로 이루어진 <b>화·토</b>의 해입니다. 일간 ' + a.stemChar + a.prof.name + ' 기준으로 ' + esc(y.relation) + '의 작용이 일어납니다.</p>';
+    html += '<p class="saju-foot">2027 정미년은 천간 <b>정화(丁)</b>와 지지 <b>미토(未)</b>로 이루어진 <b>화·토</b>의 해입니다. 일간 ' + a.stemChar + '(' + esc(a.prof.name) + ') 기준으로 ' + esc(y.relation) + '의 작용이 일어납니다.</p>';
     html += "</section>";
 
     var secs = [
