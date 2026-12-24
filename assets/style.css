@@ -248,7 +248,7 @@ button{font-family:var(--sans)}
 .deck-dot.is-on{width:14px;border-radius:99px;background:linear-gradient(90deg,var(--gold-bright),var(--gold))}
 .deck-page{font-family:var(--serif);letter-spacing:.06em;color:var(--gold-bright);min-width:34px}
 .fan-wrap{
-  position:relative;width:100%;height:300px;margin:0 0 2px;
+  position:relative;width:auto;height:300px;margin:0 -8px 2px;
   touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;
 }
 .fan-wrap:active{cursor:grabbing}
@@ -260,7 +260,7 @@ button{font-family:var(--sans)}
   appearance:none;border:0;background:none;padding:0;cursor:pointer;
   position:absolute;left:50%;bottom:32px;width:64px;height:100px;margin-left:-32px;
   transform:translate(var(--x), var(--y)) rotate(var(--r));
-  transform-origin:50% 130%;
+  transform-origin:50% 100%;
   transition:transform .26s cubic-bezier(.2,.75,.25,1), opacity .25s ease, filter .25s ease;
   z-index:var(--z);
   perspective:700px;

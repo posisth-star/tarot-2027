@@ -303,9 +303,9 @@
       var slot = state.pool[(start + i) % total];
       state.fanSlots.push(slot);
       var k = i - mid;
-      var x = k * 10.2;
-      var y = k * k * 0.5;
-      var rot = k * 3.6;
+      var x = k * 9.5;
+      var y = k * k * 0.62;
+      var rot = k * 2.7;
       var b = el("button", "tcard");
       b.type = "button";
       b.setAttribute("data-i", String(i));
