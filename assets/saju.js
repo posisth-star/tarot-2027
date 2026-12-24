@@ -446,7 +446,7 @@
     html += pillarCell("일주", p.day, a.gods.day, true);
     html += pillarCell("시주", p.hour, a.gods.hour || { stem: "-", branch: "-" }, false);
     html += "</div>";
-    html += '<p class="saju-foot">천간·지지 위아래 글씨는 일간(' + a.stemChar + ') 기준 십성입니다. 일간은 일주 천간 ' + a.stemChar + a.prof.name + '이며, 오행은 8글자(시간 모름 시 6글자) 본기 기준으로 셉니다.</p>';
+    html += '<p class="saju-foot">천간·지지 위아래 글씨는 일간(' + a.stemChar + ') 기준 십성입니다. 일간은 일주 천간 ' + a.stemChar + '(' + a.prof.name + ')이며, 오행은 8글자(시간 모름 시 6글자) 본기 기준으로 셉니다.</p>';
     html += '<div class="ohaeng">';
     ELEMS.forEach(function (e, i) {
       var c = r.counts[i];

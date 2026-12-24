@@ -142,6 +142,7 @@ button{font-family:var(--sans)}
   scrollbar-width:thin;scrollbar-color:rgba(251,231,181,.4) transparent;
   padding-bottom:2px;
 }
+.screen .body > *{flex-shrink:0}
 .screen .body::-webkit-scrollbar{width:4px}
 .screen .body::-webkit-scrollbar-thumb{background:rgba(251,231,181,.36);border-radius:99px}
 .screen .foot{flex:0 0 auto;padding-top:10px;display:flex;flex-direction:column;gap:8px}
