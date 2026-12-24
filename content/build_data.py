@@ -97,6 +97,40 @@ CLOSERS = {
 
 FIELDS = ["general", "love", "money", "career"]
 
+# 행동 조언·조심할 점을 2문장으로 완성하는 수트별 마무리 문장
+ADV_CLOSER = {
+    "up": {
+        "wands": "떠오른 생각은 미루지 말고 오늘 안에 몸으로 옮겨 보세요.",
+        "cups": "마음이 움직인 순간을 놓치지 말고 짧게라도 표현해 보세요.",
+        "swords": "머릿속 결론을 한 문장으로 적어 오늘 바로 행동으로 확인하세요.",
+        "pentacles": "계획을 숫자와 날짜로 바꿔 이번 주에 하나를 끝내 보세요.",
+        "major": "이 카드의 메시지를 오늘 할 수 있는 작은 행동 하나로 바꿔 보세요.",
+    },
+    "rv": {
+        "wands": "서두르지 말고 오늘 할 수 있는 가장 작은 한 걸음부터 다시 시작하세요.",
+        "cups": "서운한 마음은 잠시 내려놓고 지금 내 마음을 다정하게 돌봐 주세요.",
+        "swords": "생각이 많아질수록 한 가지 사실만 적어 두고 천천히 결정하세요.",
+        "pentacles": "부족한 것을 탓하기보다 지금 가진 것부터 차근히 정리해 보세요.",
+        "major": "이 카드가 비추는 그림자를 인정하고 작은 변화 하나를 마음에 새겨 보세요.",
+    },
+}
+CAU_CLOSER = {
+    "up": {
+        "wands": "기세가 좋을수록 주변의 속도도 살피며 함께 가세요.",
+        "cups": "감정이 앞서면 한 번 숨을 고르고 말하세요.",
+        "swords": "옳은 말도 상대에게 어떻게 들릴지 한 번 더 생각하세요.",
+        "pentacles": "작은 지출과 약속을 기록으로 남겨 두면 안전합니다.",
+        "major": "좋은 흐름일수록 기본과 건강을 챙기세요.",
+    },
+    "rv": {
+        "wands": "지친 마음을 억지로 끌고 가지 말고 충분히 쉬어 주세요.",
+        "cups": "혼자 감당하지 말고 믿는 사람에게 마음을 나눠 보세요.",
+        "swords": "불안이 커질 때일수록 확인된 사실과 추측을 구분하세요.",
+        "pentacles": "서두르다 같은 실수를 반복하지 않도록 한 번 더 점검하세요.",
+        "major": "스스로를 탓하지 말고 한 호흡 쉬며 다시 시작하세요.",
+    },
+}
+
 
 def enrich(card):
     c = dict(card)
@@ -104,14 +138,19 @@ def enrich(card):
         c["group"] = "메이저 아르카나"
         c["groupEn"] = "MAJOR ARCANA"
         c["rankLabel"] = c["num"]
+        key = "major"
     else:
         s = SUITS[c["suit"]]
         c["group"] = s["group"]
         c["groupEn"] = s["groupEn"]
         c["rankLabel"] = c["num"]
+        key = c["suit"]
         for orient in ("up", "rv"):
             for f in FIELDS:
                 c[orient][f] = c[orient][f].rstrip() + " " + CLOSERS[c["suit"]][orient][f]
+    for orient in ("up", "rv"):
+        c[orient]["adv"] = c[orient]["adv"].rstrip() + " " + ADV_CLOSER[orient][key]
+        c[orient]["cau"] = c[orient]["cau"].rstrip() + " " + CAU_CLOSER[orient][key]
     return c
 
 
