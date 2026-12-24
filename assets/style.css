@@ -368,8 +368,8 @@ button{font-family:var(--sans)}
   box-shadow:0 12px 28px rgba(35,3,8,.5), 0 0 30px rgba(251,231,181,.26);
 }
 .flip-front .card-rank{
-  position:absolute;top:17.6%;left:0;right:0;text-align:center;
-  font-family:var(--serif);font-size:8px;letter-spacing:.18em;color:#8a1826;font-weight:700;
+  position:absolute;top:19.4%;left:0;right:0;text-align:center;
+  font-family:var(--serif);font-size:7px;letter-spacing:.14em;color:#8a1826;font-weight:700;
 }
 .flip-front .card-emblem{
   position:absolute;left:23%;right:23%;top:24.5%;height:45%;
@@ -378,12 +378,12 @@ button{font-family:var(--sans)}
 .flip-front .card-emblem svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 .flip-front.is-rev .card-emblem{transform:rotate(180deg)}
 .flip-front .fname{
-  position:absolute;left:17%;right:17%;top:82.4%;height:6.5%;
+  position:absolute;left:16%;right:16%;top:82.2%;height:6.5%;
   display:flex;align-items:center;justify-content:center;text-align:center;
-  font-family:var(--serif);font-size:11px;font-weight:700;letter-spacing:-.04em;line-height:1.1;
+  font-family:var(--serif);font-size:10.5px;font-weight:700;letter-spacing:-.05em;line-height:1.1;
   color:#6b1220;white-space:nowrap;overflow:hidden;
 }
-.flip-front .fname.long{font-size:9.5px}
+.flip-front .fname.long{font-size:8.2px;letter-spacing:-.06em}
 .flip-front .rev-badge{position:absolute;top:7px;right:7px;font-size:9px;font-weight:700;color:#fff1d6;background:#a3142f;border-radius:5px;padding:1px 5px;letter-spacing:.02em;box-shadow:0 2px 6px rgba(35,3,8,.4)}
 .rname h2{font-family:var(--serif);font-size:22px;margin:0 0 2px;letter-spacing:-.02em;text-shadow:0 2px 12px rgba(60,6,14,.5)}
 .rname .ren{font-size:11px;color:var(--muted);letter-spacing:.04em}

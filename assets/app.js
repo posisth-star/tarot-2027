@@ -124,7 +124,7 @@
   }
 
   function cardRankLine(card) {
-    if (card.arcana === "major") return "MAJOR ARCANA · " + card.num;
+    if (card.arcana === "major") return "메이저 · " + card.num;
     return (SUIT_LABEL[card.suit] || "") + " · " + card.rankLabel;
   }
 
