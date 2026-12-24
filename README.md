@@ -2,39 +2,39 @@
 
 크리스마스 시즌 한정 컨셉으로 단장한 **2027 정미년(丁未年 · 붉은 양의 해)** 신년 운세 무료 웹앱입니다.
 딥 에메랄드 그린 · 버건디 · 웜 골드의 프리미엄 홀리데이 무드에 금박 별자리 카드 뒷면과
-부드러운 눈송이(Canvas), 페어리 라이트 장식을 더했습니다.
-설치·로그인·서버 없이 브라우저에서 바로 동작하며, 결과를 복사해 스레드·카톡·문자로 공유할 수 있습니다.
+부드러운 눈송이(Canvas) 장식을 더했습니다.
+**한 화면(100dvh)씩 단계가 넘어가는 스텝형 모바일 앱 UI**로, 상단 앱 바(뒤로가기 · 단계 표시 `1 / 4`)와
+슬라이드 전환으로 동작합니다. 데스크탑에서는 가운데 정렬된 폰 크기 앱 프레임으로 보입니다.
 
 **라이브**: https://posisth-star.github.io/tarot-2027/
 **공유 미리보기**: `assets/og.png` (1200×630 · 크리스마스 타로 컨셉)
 
-## 기능
+## 단계 구성
 
-1. **3카드 타로**
-   - 질문 분야 4가지(종합운 / 연애·인간관계 / 재물·사업 / 이직·진로)
-   - 배치 2가지(과거·현재·조언 / 상반기·하반기·핵심 조언)
-   - 메이저 아르카나 22장 중 3장을 직접 탭 → 정·역방향 랜덤 → 카드별 상세 해석 + 분야별 조언 + 종합 한 줄 조언
-   - 결과 텍스트 복사 / 웹 공유(모바일)
-2. **12띠 운세**
-   - 출생연도 입력 또는 12띠 직접 선택
-   - 2027 키워드 · 총운 · 재물 · 연애 · 직장 · 행운의 색·숫자
-3. **수익 연결(CTA)**
-   - 결과 하단에서 두 전자책으로 연결 (국내 기본 = 크몽, 해외 대안 = Gumroad)
-   - 「타로 78장 셀프 리딩 가이드」 크몽 https://kmong.com/gig/926243 (15,000원) · Gumroad https://posisthuser.gumroad.com/l/tarot-78-self-reading-guide ($9)
-   - 「2027 정미년 12띠 총람」 크몽 https://kmong.com/gig/926165 (12,000원) · Gumroad https://posisthuser.gumroad.com/l/2027-zodiac-fortune-ko ($9)
-   - 크몽 프로필(두 상품 모음): https://kmong.com/@푸른연예인8381
+**타로 4단계 (1 / 4 → 4 / 4)**
+1. **홈** — 크리스마스 타로 비주얼 + 안내 + `[타로 시작하기]` · `[12띠 운세 보기]`
+2. **질문 분야 선택** — `2027 신년운` / `연애·인연` / `재물·일` / `이직·진로` (탭하면 자동으로 다음 단계, `[카드 고르러 가기]`도 가능)
+3. **카드 셔플 & 1장 뽑기** — 22장 카드가 섞여 펼쳐지고 마음이 가는 한 장을 탭 → 자동으로 다음 단계
+4. **카드 오픈 & 결과 리딩** — 카드 플립(정·역방향 랜덤) → 키워드·해석·분야별 조언·한 줄 조언 → `[결과 복사하기]` / `[공유하기]` / 크몽 전자책 CTA / 하단 고정 `[다른 질문으로 다시 뽑기]`
+
+**12띠 운세 2단계 (1 / 2 → 2 / 2)** — 출생연도 입력 또는 12띠 선택 → 2027 키워드·총운·재물·연애·직장·행운의 색·숫자 → 복사/공유 + 12띠 총람 CTA
+
+**수익 연결(CTA)** — 결과 화면 하단에서 두 전자책으로 연결 (국내 = 크몽, 해외 = Gumroad)
+- 「타로 78장 셀프 리딩 가이드」 크몽 https://kmong.com/gig/926243 (15,000원) · Gumroad https://posisthuser.gumroad.com/l/tarot-78-self-reading-guide ($9)
+- 「2027 정미년 12띠 총람」 크몽 https://kmong.com/gig/926165 (12,000원) · Gumroad https://posisthuser.gumroad.com/l/2027-zodiac-fortune-ko ($9)
+- 크몽 프로필(두 상품 모음): https://kmong.com/@푸른연예인8381
 
 ## 화면 캡처
 
-`screenshots/` — `01-hero-desktop` 히어로(데스크톱), `02-deck-desktop` 덱, `03-result-desktop` 타로 결과, `04-zodiac-desktop` 띠별 결과, `05-cta-desktop` CTA, `06-mobile-390` 모바일(390px), `07-mobile-result` 모바일 결과, `08-mobile-cta` 모바일 CTA, `09-mobile-deck` 모바일 덱
+`screenshots/` — `01-step1-home-desktop`, `02-step2-field-desktop`, `03-step3-pick-desktop`, `04-step4-result-desktop`, `05-step4-cta-desktop`, `06-step1-home-mobile390`(390px, 띠별 1단계 포함), `07-step2-field-mobile390`, `08-step3-pick-mobile390`, `09-step4-result-mobile390`, `10-step4-cta-mobile390`, `11-zodiac-result-mobile390`
 
 ## 구성
 
 ```
-index.html          마크업 + 22장 아르카나 SVG 심볼(defs) + 홀리데이 장식
-assets/style.css    에메랄드·버건디·웜 골드 UI, 금박 카드 3D 뒤집기, 페어리 라이트, 모바일 우선
-assets/data.js      타로 22장 해석(정/역방향 × 4분야) + 12띠 운세 데이터
-assets/app.js       뽑기·해석·복사·공유 + 눈송이 캔버스 로직 (의존성 없음)
+index.html          앱 셸(앱바·진행 바·6개 스크린) + 22장 아르카나 SVG 심볼(defs)
+assets/style.css    에메랄드·버건디·웜 골드, 스텝 전환 애니메이션, 카드 플립, 모바일 우선
+assets/data.js      타로 22장 해석(정/역방향 × 4분야) + 12띠 운세 데이터 + 분야 정의
+assets/app.js       스텝 라우터·카드 셔플/뽑기·플립 결과·복사/공유·눈송이 캔버스 (의존성 없음)
 assets/card-back.webp  크리스마스 금박 별자리 카드 뒷면 일러스트
 assets/og.png       공유 미리보기 이미지 (1200×630, 256색 최적화)
 assets/og-bg.jpg    OG 이미지 배경 원본 (에메랄드·버건디 홀리데이 프레임)
