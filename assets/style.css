@@ -137,7 +137,7 @@ button{font-family:var(--sans)}
 @keyframes screenInR{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
 @keyframes screenInL{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
 .screen .body{
-  flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
   display:flex;flex-direction:column;
   scrollbar-width:thin;scrollbar-color:rgba(251,231,181,.4) transparent;
   padding-bottom:2px;
@@ -258,7 +258,7 @@ button{font-family:var(--sans)}
 }
 .tcard{
   appearance:none;border:0;background:none;padding:0;cursor:pointer;
-  position:absolute;left:50%;bottom:34px;width:60px;height:94px;margin-left:-30px;
+  position:absolute;left:50%;bottom:32px;width:64px;height:100px;margin-left:-32px;
   transform:translate(var(--x), var(--y)) rotate(var(--r));
   transform-origin:50% 130%;
   transition:transform .26s cubic-bezier(.2,.75,.25,1), opacity .25s ease, filter .25s ease;
@@ -544,7 +544,7 @@ button{font-family:var(--sans)}
 
 @media (max-width:360px){
   .fan-wrap{height:280px}
-  .tcard{width:54px;height:86px;margin-left:-27px}
+  .tcard{width:58px;height:90px;margin-left:-29px}
   .flip-card{width:138px;height:207px}
 }
 @media (prefers-reduced-motion:reduce){

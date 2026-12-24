@@ -87,10 +87,10 @@
 
   /* ---------- 카드 아트 (메이저 22 심볼 + 마이너 56 핍 배치) ---------- */
   var PIP_LAYOUT = {
-    1: { size: 56, pts: [[50, 50]] },
-    2: { size: 34, pts: [[50, 28], [50, 72]] },
-    3: { size: 32, pts: [[50, 22], [30, 66], [70, 66]] },
-    4: { size: 32, pts: [[30, 30], [70, 30], [30, 70], [70, 70]] },
+    1: { size: 70, pts: [[50, 50]] },
+    2: { size: 36, pts: [[50, 28], [50, 72]] },
+    3: { size: 34, pts: [[50, 22], [30, 66], [70, 66]] },
+    4: { size: 34, pts: [[30, 30], [70, 30], [30, 70], [70, 70]] },
     5: { size: 28, pts: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]] },
     6: { size: 30, pts: [[32, 22], [68, 22], [32, 50], [68, 50], [32, 78], [68, 78]] },
     7: { size: 24, pts: [[25, 22], [50, 22], [75, 22], [25, 50], [75, 50], [25, 78], [75, 78]] },
@@ -303,9 +303,9 @@
       var slot = state.pool[(start + i) % total];
       state.fanSlots.push(slot);
       var k = i - mid;
-      var x = k * 10.4;
+      var x = k * 10.2;
       var y = k * k * 0.5;
-      var rot = k * 3.55;
+      var rot = k * 3.6;
       var b = el("button", "tcard");
       b.type = "button";
       b.setAttribute("data-i", String(i));
@@ -431,7 +431,7 @@
 
     html += '<section class="rsec">';
     html += '<h3 class="sect-title"><span class="snum">02</span>이 카드가 전하는 전체 메시지</h3>';
-    html += '<p class="rsym"><b>상징</b>' + esc(o.sym) + "</p>";
+    html += '<p class="rsym"><b>상징 ·</b>' + esc(o.sym) + "</p>";
     html += '<p class="rtext">' + esc(o.text) + "</p>";
     html += "</section>";
 
