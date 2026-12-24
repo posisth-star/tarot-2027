@@ -19,7 +19,7 @@ GOLD = (226, 184, 98)
 GOLD_B = (247, 224, 166)
 CREAM = (251, 243, 223)
 MUTED = (206, 200, 182)
-DEEP = (6, 30, 24)
+DEEP = (43, 5, 11)
 
 
 def star4(d, cx, cy, r, color, width=2):
@@ -62,7 +62,7 @@ def center_vignette(img, cx, cy, rx, ry, alpha=150, blur=90):
     vd = ImageDraw.Draw(v)
     vd.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=alpha)
     v = v.filter(ImageFilter.GaussianBlur(blur))
-    dark = Image.new("RGBA", img.size, (3, 16, 13, 255))
+    dark = Image.new("RGBA", img.size, (30, 3, 8, 255))
     dark.putalpha(v)
     img.alpha_composite(dark)
 
@@ -97,7 +97,7 @@ def main():
 
     # 설명 문구
     f_sub = ImageFont.truetype(SANS, 27)
-    sub = "22장의 카드 중 3장을 뽑아 보는 홀리데이 무료 타로"
+    sub = "78장 풀 덱에서 마음이 가는 한 장을 뽑는 홀리데이 무료 타로"
     shadow_text(base, d, (W / 2, 352), sub, f_sub, (228, 222, 205, 255), anchor="ma", blur=6, offset=(0, 3))
 
     # 하단 URL 알약
@@ -106,7 +106,7 @@ def main():
     uw = d.textlength(url, font=f_url)
     pw, ph = uw + 64, 58
     x0, y0 = (W - pw) / 2, 498
-    d.rounded_rectangle([x0, y0, x0 + pw, y0 + ph], radius=29, fill=(8, 40, 31, 205), outline=GOLD + (190,), width=2)
+    d.rounded_rectangle([x0, y0, x0 + pw, y0 + ph], radius=29, fill=(66, 7, 17, 215), outline=GOLD + (190,), width=2)
     d.text((x0 + 32, y0 + 13), url, font=f_url, fill=GOLD_B + (255,))
 
     os.makedirs(OUT, exist_ok=True)
