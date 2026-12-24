@@ -3,21 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>2027 신년 타로 · 띠별 운세 | 무료로 뽑아보는 정미년 운세</title>
-<meta name="description" content="2027 정미년(붉은 양의 해) 신년 운세. 22장 메이저 아르카나로 뽑는 3카드 타로와 12띠별 무료 운세를 모바일에서 바로 확인하세요. 결과 복사·공유 가능.">
-<meta name="keywords" content="2027운세,신년운세,정미년,타로,3카드타로,띠별운세,무료운세,2027년운세">
-<meta name="theme-color" content="#0b1026">
+<title>크리스마스 특별 타로 · 2027 신년 운세 | 무료 홀리데이 타로</title>
+<meta name="description" content="크리스마스 시즌 한정 무료 타로. 22장 메이저 아르카나 중 3장을 뽑아 2027 정미년 신년 운세를 읽고, 12띠별 운세까지 모바일에서 바로 확인하세요. 결과 복사·공유 가능.">
+<meta name="keywords" content="크리스마스타로,2027운세,신년운세,정미년,타로,3카드타로,띠별운세,무료운세,2027년운세,홀리데이타로">
+<meta name="theme-color" content="#06231c">
 <meta property="og:type" content="website">
-<meta property="og:title" content="2027 정미년 신년 타로 · 12띠 무료 운세">
-<meta property="og:description" content="22장 카드 중 3장을 뽑아보세요. 과거·현재·조언 3카드 타로와 12띠별 2027 운세를 무료로.">
+<meta property="og:title" content="🎄 크리스마스 특별 타로 · 2027 신년 운세">
+<meta property="og:description" content="촛불 켜진 홀리데이 밤, 22장 카드 중 3장을 뽑아보세요. 3카드 타로와 12띠별 2027 운세를 무료로.">
 <meta property="og:image" content="https://posisth-star.github.io/tarot-2027/assets/og.png">
 <meta property="og:url" content="https://posisth-star.github.io/tarot-2027/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b1026'/%3E%3Cpath d='M50 16l7 24 24 10-24 10-7 24-7-24-24-10 24-10z' fill='%23d9b45e'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230a2f25'/%3E%3Cpath d='M50 14l7 24 24 10-24 10-7 24-7-24-24-10 24-10z' fill='%23f2d48f'/%3E%3Ccircle cx='24' cy='24' r='4.5' fill='%23b3263a'/%3E%3Ccircle cx='76' cy='24' r='4.5' fill='%23b3263a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css?v=8">
 </head>
 <body>
 <div class="sky" aria-hidden="true"></div>
+<canvas class="snow" id="snow" aria-hidden="true"></canvas>
 
 <svg class="defs" aria-hidden="true" focusable="false" width="0" height="0">
   <defs>
@@ -129,18 +130,31 @@
   </defs>
 </svg>
 
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
 <header class="topbar">
-  <div class="brand"><span class="brand-mark">✦</span> 2027 신년운세</div>
-  <div class="brand-sub">정미년 · 붉은 양의 해</div>
+  <div class="brand"><span class="brand-mark">✦</span> 크리스마스 특별 타로</div>
+  <div class="brand-sub">2027 정미년 · 신년 운세</div>
 </header>
 
 <main>
   <section class="hero">
-    <p class="eyebrow">FREE · 2027 JEONGMINYEON</p>
-    <h1>2027 신년 타로<br><span class="gold">&amp; 띠별 운세</span></h1>
-    <p class="hero-copy">22장의 카드 중 세 장을 골라 2027년의 흐름을 읽고,<br>내 띠로 한 해의 키워드를 확인해 보세요.</p>
+    <div class="hero-fan" aria-hidden="true">
+      <span class="fan-card f1"></span>
+      <span class="fan-card f2"></span>
+      <span class="fan-card f3"></span>
+    </div>
+    <p class="eyebrow">MERRY CHRISTMAS · 2027 NEW YEAR TAROT</p>
+    <h1>크리스마스 특별 타로<br><span class="gold">2027 신년 운세</span></h1>
+    <svg class="holly-divider" viewBox="0 0 140 16" aria-hidden="true" focusable="false">
+      <path d="M4 8h46M90 8h46"/>
+      <path class="star" d="M70 1l2.4 4.6L77 8l-4.6 2.4L70 15l-2.4-4.6L63 8l4.6-2.4z"/>
+      <circle cx="60.5" cy="11.6" r="1.5"/><circle cx="79.5" cy="11.6" r="1.5"/>
+      <path class="leaf" d="M52 8c-2.4-3.2-5.6-3.2-7 0M88 8c2.4-3.2 5.6-3.2 7 0"/>
+    </svg>
+    <p class="hero-copy">촛불 켜진 홀리데이 밤, 22장의 카드 중 세 장을 골라<br>2027년의 흐름을 읽고 내 띠로 한 해의 키워드를 확인해 보세요.</p>
     <div class="hero-chips">
-      <span>3카드 타로</span><span>12띠 운세</span><span>결과 복사</span>
+      <span>홀리데이 한정</span><span>3카드 타로</span><span>12띠 운세</span><span>결과 복사</span>
     </div>
   </section>
 
@@ -170,7 +184,7 @@
           <span class="step-no">03</span>
           <h2>마음이 가는 카드 3장</h2>
         </div>
-        <p class="hint" id="drawHint">22장이 뒤집혀 있습니다. <b>3장</b>을 눌러 뽑아 주세요.</p>
+        <p class="hint" id="drawHint">22장의 카드가 별빛 아래 놓여 있습니다. <b>3장</b>을 눌러 뽑아 주세요.</p>
         <div class="deck" id="deck" aria-label="타로 카드 22장"></div>
         <div class="draw-bar">
           <div class="draw-count"><span id="drawCount">0</span> / 3</div>
@@ -206,9 +220,9 @@
 
   <!-- ============ CTA ============ -->
   <section class="cta" id="cta">
-    <p class="eyebrow">DEEPER READING</p>
+    <p class="eyebrow">HOLIDAY GIFT · DEEPER READING</p>
     <h2>카드 세 장으로 부족하다면</h2>
-    <p class="cta-copy">78장 전체 해석과 12띠 총람을 한 권에 정리했습니다.<br>2027년을 준비하는 가장 자세한 자료.</p>
+    <p class="cta-copy">크리스마스 선물처럼, 78장 전체 해석과 12띠 총람을 한 권에 정리했습니다.<br>2027년을 준비하는 가장 자세한 자료.</p>
     <div class="cta-list">
       <a class="cta-item" href="https://kmong.com/gig/926243" target="_blank" rel="noopener">
         <span class="cta-dot"></span>
@@ -227,19 +241,19 @@
   </section>
 
   <section class="disclaimer">
-    <p>이 운세는 2027 정미년을 앞두고 재미로 즐기는 콘텐츠입니다. 중요한 결정의 근거로 삼기보다 하루를 정리하는 작은 힌트로 써 주세요.</p>
+    <p>이 운세는 크리스마스 시즌을 맞아 2027 정미년을 미리 만나보는 재미 콘텐츠입니다. 중요한 결정의 근거로 삼기보다 하루를 정리하는 작은 힌트로 써 주세요.</p>
   </section>
 </main>
 
 <footer class="foot">
   <span class="brand-mark">✦</span>
-  <p>2027 신년 타로 · 띠별 운세</p>
-  <small>© 2027 포시스트 · 무료로 즐기는 신년운세</small>
+  <p>크리스마스 특별 타로 · 2027 신년 운세</p>
+  <small>© 2027 포시스트 · Merry Christmas &amp; Happy New Year</small>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/data.js?v=7"></script>
-<script src="assets/app.js?v=8"></script>
+<script src="assets/app.js?v=9"></script>
 </body>
 </html>

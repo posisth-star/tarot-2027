@@ -1,10 +1,12 @@
-# 2027 신년 타로 · 띠별 운세 (무료 웹앱)
+# 🎄 크리스마스 특별 타로 · 2027 신년 운세 (무료 웹앱)
 
-2027 정미년(丁未年 · 붉은 양의 해) 신년 운세를 무료로 즐기는 정적 웹앱입니다.
+크리스마스 시즌 한정 컨셉으로 단장한 **2027 정미년(丁未年 · 붉은 양의 해)** 신년 운세 무료 웹앱입니다.
+딥 에메랄드 그린 · 버건디 · 웜 골드의 프리미엄 홀리데이 무드에 금박 별자리 카드 뒷면과
+부드러운 눈송이(Canvas), 페어리 라이트 장식을 더했습니다.
 설치·로그인·서버 없이 브라우저에서 바로 동작하며, 결과를 복사해 스레드·카톡·문자로 공유할 수 있습니다.
 
 **라이브**: https://posisth-star.github.io/tarot-2027/
-**공유 미리보기**: `assets/og.png` (1200×630)
+**공유 미리보기**: `assets/og.png` (1200×630 · 크리스마스 타로 컨셉)
 
 ## 기능
 
@@ -24,17 +26,20 @@
 
 ## 화면 캡처
 
-`screenshots/` — 01 히어로(데스크톱), 02 카드 덱, 03 타로 결과, 04 띠별 결과, 05 CTA, 06 모바일 390/430, 07 모바일 결과, 08 모바일 CTA, 09 모바일 덱
+`screenshots/` — `01-hero-desktop` 히어로(데스크톱), `02-deck-desktop` 덱, `03-result-desktop` 타로 결과, `04-zodiac-desktop` 띠별 결과, `05-cta-desktop` CTA, `06-mobile-390` 모바일(390px), `07-mobile-result` 모바일 결과, `08-mobile-cta` 모바일 CTA, `09-mobile-deck` 모바일 덱
 
 ## 구성
 
 ```
-index.html          마크업 + 22장 아르카나 SVG 심볼(defs)
-assets/style.css    딥네이비·골드 UI, 카드 뒤집기 3D 애니메이션, 모바일 우선
+index.html          마크업 + 22장 아르카나 SVG 심볼(defs) + 홀리데이 장식
+assets/style.css    에메랄드·버건디·웜 골드 UI, 금박 카드 3D 뒤집기, 페어리 라이트, 모바일 우선
 assets/data.js      타로 22장 해석(정/역방향 × 4분야) + 12띠 운세 데이터
-assets/app.js       뽑기·해석·복사·공유 로직 (의존성 없음)
-assets/og.png       공유 미리보기 이미지 (1200×630)
-make_og.py          OG 이미지 재생성 스크립트 (Pillow + Noto Serif CJK KR)
+assets/app.js       뽑기·해석·복사·공유 + 눈송이 캔버스 로직 (의존성 없음)
+assets/card-back.webp  크리스마스 금박 별자리 카드 뒷면 일러스트
+assets/og.png       공유 미리보기 이미지 (1200×630, 256색 최적화)
+assets/og-bg.jpg    OG 이미지 배경 원본 (에메랄드·버건디 홀리데이 프레임)
+assets/share-thumb.png  정사각 썸네일 (630×630)
+make_og.py          OG·썸네일 재생성 스크립트 (Pillow + Noto Serif/Sans CJK KR)
 ```
 
 ## 로컬에서 보기
