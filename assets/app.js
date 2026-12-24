@@ -277,10 +277,10 @@
     var kw = o.kw;
     var lead;
     if (d.reversed) {
-      lead = "역방향으로 나온 ‘" + d.card.name + "’는 잠시 멈추고 안을 살피라는 신호입니다. ‘" + kw[0] + "’" + gwa(kw[0]) +
+      lead = "역방향으로 나온 ‘" + d.card.name + "’" + (hasJong(d.card.name) ? "은" : "는") + " 잠시 멈추고 안을 살피라는 신호입니다. ‘" + kw[0] + "’" + gwa(kw[0]) +
         " ‘" + kw[1] + "’" + objParticle(kw[1]) + " 곁들여 조용히 다스려 보세요.";
     } else {
-      lead = "정방향으로 나온 ‘" + d.card.name + "’는 ‘" + kw[0] + "’" + gwa(kw[0]) + " ‘" + kw[1] + "’의 기운을 2027년 문 앞에 놓아 줍니다. ‘" +
+      lead = "정방향으로 나온 ‘" + d.card.name + "’" + (hasJong(d.card.name) ? "은" : "는") + " ‘" + kw[0] + "’" + gwa(kw[0]) + " ‘" + kw[1] + "’의 기운을 2027년 문 앞에 놓아 줍니다. ‘" +
         kw[2] + "’" + objParticle(kw[2]) + " 챙기면 한 해가 한결 수월합니다.";
     }
     return lead + " " + (FIELD_CLOSER[field] || FIELD_CLOSER.general);

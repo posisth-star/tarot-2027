@@ -210,6 +210,7 @@ button{font-family:var(--sans)}
 .field-tile.is-active .fic{background:linear-gradient(160deg,#fbe7b7,#e2b862);color:#231505;border-color:transparent}
 
 /* ===== STEP 3 · 카드 ===== */
+.pick-body{justify-content:safe center}
 .deck{
   display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:2px 0 6px;
 }
