@@ -1,18 +1,35 @@
-/* 크리스마스 특별 타로 · 2027 신년 운세 — 앱 로직 */
+/* 크리스마스 특별 타로 · 2027 신년 운세 — 스텝형 앱 로직 */
 (function () {
   "use strict";
 
   var TAROT = window.TAROT || [];
   var FIELDS = window.FIELDS || [];
-  var SPREADS = window.SPREADS || { time: ["과거", "현재", "조언"], half: ["상반기", "하반기", "핵심 조언"] };
   var ZODIAC = window.ZODIAC || [];
   var SITE_URL = "https://posisth-star.github.io/tarot-2027/";
-  var PICK = 3;
 
-  var state = { field: "general", spread: "time", deck: [], drawn: [] };
+  /* 타로 4단계: 홈 → 분야 → 카드 뽑기 → 결과 / 띠별 2단계: 태어난 해 → 결과 */
+  var FLOWS = {
+    tarot: ["s-home", "s-field", "s-pick", "s-result"],
+    zodiac: ["s-zyear", "s-zresult"]
+  };
+
+  var state = {
+    mode: "tarot",
+    idx: 0,
+    field: "general",
+    deck: [],
+    drawn: null,
+    shuffling: false,
+    shufToken: 0,
+    pickToken: 0,
+    flipToken: 0,
+    fieldTimer: 0,
+    zodiacIdx: -1
+  };
 
   /* ---------- small utils ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function el(tag, cls, html) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -40,18 +57,7 @@
     toast._t = setTimeout(function () { t.classList.remove("show"); }, 2200);
   }
   function buzz(ms) { if (navigator.vibrate) { try { navigator.vibrate(ms || 8); } catch (e) {} } }
-  function scrollToEl(node, offset) {
-    if (!node) return;
-    var y = node.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - (offset || 14);
-    window.scrollTo({ top: y, behavior: "smooth" });
-  }
 
-  function fieldLabel(key) {
-    for (var i = 0; i < FIELDS.length; i++) if (FIELDS[i].key === key) return FIELDS[i].label;
-    return "종합운";
-  }
-  function orientWord(rev) { return rev ? "역방향" : "정방향"; }
-  function oKey(rev) { return rev ? "rv" : "up"; }
   function hasJong(word) {
     var s = String(word);
     if (!s) return false;
@@ -59,145 +65,206 @@
     if (c < 0xac00 || c > 0xd7a3) return false;
     return (c - 0xac00) % 28 !== 0;
   }
-  function josa(word, withJong, without) {
-    return String(word) + (hasJong(word) ? withJong : without);
-  }
   function objParticle(word) { return hasJong(word) ? "을" : "를"; }
-  function dirParticle(word) {
-    var s = String(word);
-    if (!s) return "로";
-    var c = s.charCodeAt(s.length - 1);
-    if (c < 0xac00 || c > 0xd7a3) return "로";
-    var jong = (c - 0xac00) % 28;
-    if (jong === 0 || jong === 8) return "로";
-    return "으로";
+  function gwa(word) { return hasJong(word) ? "과" : "와"; }
+  function fieldMeta(key) {
+    for (var i = 0; i < FIELDS.length; i++) if (FIELDS[i].key === key) return FIELDS[i];
+    return FIELDS[0] || { key: key, label: "2027 신년운", icon: "✧" };
+  }
+  function fieldLabel(key) { return fieldMeta(key).label || "2027 신년운"; }
+  function orientWord(rev) { return rev ? "역방향" : "정방향"; }
+  function oKey(rev) { return rev ? "rv" : "up"; }
+
+  /* ---------- 스텝 라우터 ---------- */
+  function updateChrome() {
+    var total = FLOWS[state.mode].length;
+    var badge = $("#stepBadge");
+    if (badge) badge.textContent = (state.idx + 1) + " / " + total;
+    var back = $("#backBtn");
+    var atRoot = state.mode === "tarot" && state.idx === 0;
+    if (back) back.disabled = atRoot;
+    var prog = $("#progress");
+    if (prog) {
+      if (prog.children.length !== total) {
+        prog.innerHTML = "";
+        for (var i = 0; i < total; i++) prog.appendChild(el("span", "pbar"));
+      }
+      for (var j = 0; j < prog.children.length; j++) {
+        prog.children[j].className = "pbar" + (j < state.idx ? " is-done" : (j === state.idx ? " is-now" : ""));
+      }
+    }
   }
 
-  /* ---------- tabs ---------- */
-  var tabs = document.querySelectorAll(".tab");
-  Array.prototype.forEach.call(tabs, function (tab) {
-    tab.addEventListener("click", function () {
-      var name = tab.getAttribute("data-tab");
-      Array.prototype.forEach.call(tabs, function (t) {
-        var on = t === tab;
-        t.classList.toggle("is-active", on);
-        t.setAttribute("aria-selected", on ? "true" : "false");
-      });
-      ["tarot", "zodiac"].forEach(function (k) {
-        var p = document.getElementById("panel-" + k);
-        if (p) p.hidden = k !== name;
-      });
-      var panel = document.getElementById("panel-" + name);
-      scrollToEl(panel, 64);
-    });
-  });
+  function goTo(mode, idx, opts) {
+    opts = opts || {};
+    if (!FLOWS[mode]) return;
+    idx = Math.max(0, Math.min(FLOWS[mode].length - 1, idx));
+    var dir = opts.dir || ((mode === state.mode && idx < state.idx) ? "back" : "forward");
+    state.mode = mode;
+    state.idx = idx;
+    state.pickToken++;
+    state.flipToken++;
+    clearTimeout(state.fieldTimer);
 
-  /* ---------- 01. field chips ---------- */
-  function buildFieldChips() {
-    var wrap = $("#fieldChips");
+    var toId = FLOWS[mode][idx];
+    updateChrome();
+
+    var next = document.getElementById(toId);
+    $all(".screen").forEach(function (s) {
+      if (s === next) return;
+      if (s.classList.contains("is-active")) {
+        s.classList.remove("is-active", "is-back");
+        s.classList.add(dir === "back" ? "is-right" : "is-left");
+      }
+      s.setAttribute("aria-hidden", "true");
+      s.setAttribute("inert", "");
+    });
+    if (next) {
+      next.classList.remove("is-left", "is-right");
+      next.classList.add("is-active");
+      next.classList.toggle("is-back", dir === "back");
+      next.removeAttribute("aria-hidden");
+      next.removeAttribute("inert");
+      var b = next.querySelector(".body");
+      if (b) b.scrollTop = 0;
+    }
+    onEnter(toId, opts);
+  }
+
+  function goBack() {
+    if (state.mode === "tarot") {
+      if (state.idx === 0) return;
+      if (state.idx === 3) { goTo("tarot", 2, { dir: "back", keepDeck: true }); return; }
+      goTo("tarot", state.idx - 1, { dir: "back" });
+    } else {
+      if (state.idx === 0) { goTo("tarot", 0, { dir: "back" }); return; }
+      goTo("zodiac", state.idx - 1, { dir: "back" });
+    }
+  }
+
+  function onEnter(screenId, opts) {
+    if (screenId === "s-field") {
+      syncFieldTiles();
+    } else if (screenId === "s-pick") {
+      if (opts && opts.keepDeck && state.deck.length) {
+        var d = $("#deck");
+        if (d) d.classList.remove("is-locked");
+        state.shuffling = false;
+        var hint = $("#pickHint");
+        if (hint) hint.innerHTML = "다른 카드를 눌러 다시 뽑을 수 있어요.";
+      } else {
+        buildDeck(true);
+      }
+    } else if (screenId === "s-result") {
+      renderResult();
+    } else if (screenId === "s-zresult") {
+      renderZodiac(state.zodiacIdx);
+    }
+  }
+
+  /* ---------- STEP 2 · 분야 선택 ---------- */
+  function buildFieldList() {
+    var wrap = $("#fieldList");
     if (!wrap) return;
+    wrap.innerHTML = "";
     FIELDS.forEach(function (f) {
-      var b = el("button", "chip" + (f.key === state.field ? " is-active" : ""));
+      var b = el("button", "field-tile" + (f.key === state.field ? " is-active" : ""));
       b.type = "button";
       b.setAttribute("data-field", f.key);
       b.setAttribute("aria-pressed", f.key === state.field ? "true" : "false");
-      b.innerHTML = '<span class="ic">' + esc(f.icon) + "</span>" + esc(f.label);
-      b.addEventListener("click", function () {
-        state.field = f.key;
-        Array.prototype.forEach.call(wrap.children, function (c) {
-          var on = c.getAttribute("data-field") === f.key;
-          c.classList.toggle("is-active", on);
-          c.setAttribute("aria-pressed", on ? "true" : "false");
-        });
-        buzz(6);
-        if (state.drawn.length === PICK) renderTarotResult(true);
-      });
+      b.innerHTML = '<span class="fic" aria-hidden="true">' + esc(f.icon) + '</span>' +
+        '<span class="ftxt"><b>' + esc(f.label) + '</b><small>' + esc(f.desc || "") + '</small></span>' +
+        '<span class="far" aria-hidden="true">→</span>';
+      b.addEventListener("click", function () { chooseField(f.key, true); });
       wrap.appendChild(b);
     });
   }
-
-  /* ---------- 02. spread ---------- */
-  function buildSpread() {
-    var wrap = $("#spreadSeg");
-    if (!wrap) return;
-    Array.prototype.forEach.call(wrap.querySelectorAll(".seg-btn"), function (btn) {
-      btn.addEventListener("click", function () {
-        state.spread = btn.getAttribute("data-spread");
-        Array.prototype.forEach.call(wrap.querySelectorAll(".seg-btn"), function (b) {
-          b.classList.toggle("is-active", b === btn);
-        });
-        if (state.drawn.length === PICK) renderTarotResult(true);
-      });
+  function syncFieldTiles() {
+    $all("#fieldList .field-tile").forEach(function (t) {
+      var on = t.getAttribute("data-field") === state.field;
+      t.classList.toggle("is-active", on);
+      t.setAttribute("aria-pressed", on ? "true" : "false");
     });
   }
+  function chooseField(key, autoNext) {
+    state.field = key;
+    syncFieldTiles();
+    buzz(6);
+    clearTimeout(state.fieldTimer);
+    if (autoNext) {
+      state.fieldTimer = setTimeout(function () { goTo("tarot", 2); }, 260);
+    }
+  }
 
-  /* ---------- deck ---------- */
+  /* ---------- STEP 3 · 카드 셔플 & 1장 뽑기 ---------- */
   function cardArt(card) {
     return '<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#' + card.sym + '"></use></svg>';
   }
 
-  function buildDeck() {
+  function buildDeck(animate) {
     var deckEl = $("#deck");
     if (!deckEl) return;
     deckEl.innerHTML = "";
+    deckEl.classList.remove("is-locked");
     var order = shuffle(TAROT.map(function (_, i) { return i; }));
     state.deck = order.map(function (idx, i) {
-      return { card: TAROT[idx], reversed: Math.random() < 0.5, pos: i + 1, taken: false };
+      return { card: TAROT[idx], reversed: Math.random() < 0.5, pos: i + 1 };
     });
-    state.drawn = [];
+    state.drawn = null;
+    state.shuffling = !!animate;
+    var token = ++state.shufToken;
+    var hint = $("#pickHint");
 
     state.deck.forEach(function (slot, i) {
       var b = el("button", "tcard");
       b.type = "button";
       b.setAttribute("data-i", String(i));
-      b.setAttribute("aria-label", "카드 " + slot.pos + " 뽑기");
+      b.setAttribute("aria-label", "카드 " + slot.pos);
+      if (animate) b.style.animationDelay = (i * 15) + "ms";
       b.innerHTML =
         '<span class="inner">' +
-        '<span class="face face-back"><span class="num">' + slot.pos + '</span><span class="glyph">✦</span></span>' +
+        '<span class="face face-back"><span class="num">' + slot.pos + '</span></span>' +
         '<span class="face face-front" aria-hidden="true">' + (slot.reversed ? '<span class="rev">역</span>' : "") +
         cardArt(slot.card) + '<span class="cn">' + esc(slot.card.name) + "</span></span>" +
         "</span>";
       b.addEventListener("click", function () { pick(i, b); });
       deckEl.appendChild(b);
     });
-    updateDrawUI();
-    var hint = $("#drawHint");
-    if (hint) hint.innerHTML = "22장의 카드가 별빛 아래 놓여 있습니다. <b>3장</b>을 눌러 뽑아 주세요.";
-    var res = $("#tarotResult");
-    if (res) { res.hidden = true; res.innerHTML = ""; }
-  }
 
-  function pick(i, btn) {
-    var slot = state.deck[i];
-    if (!slot || slot.taken || state.drawn.length >= PICK) return;
-    slot.taken = true;
-    state.drawn.push(slot);
-    btn.classList.add("flipped", "picked");
-    var front = btn.querySelector(".face-front");
-    if (front) front.removeAttribute("aria-hidden");
-    btn.setAttribute("aria-label", "뽑은 카드 " + slot.pos + " — " + slot.card.name + (slot.reversed ? " (역방향)" : " (정방향)"));
-    buzz(10);
-    setTimeout(function () { btn.classList.add("drawn"); }, 900);
-    updateDrawUI();
-
-    if (state.drawn.length === PICK) {
-      var rb = $("#revealBtn");
-      if (rb) rb.disabled = false;
+    if (animate) {
+      deckEl.classList.add("is-shuffling");
+      if (hint) hint.textContent = "22장의 카드를 섞고 있습니다…";
       setTimeout(function () {
-        var hint = $("#drawHint");
-        if (hint) hint.innerHTML = "세 장이 모두 뽑혔습니다. <b>운세 해석 보기</b>를 눌러 주세요.";
-      }, 700);
+        if (token !== state.shufToken) return;
+        state.shuffling = false;
+        deckEl.classList.remove("is-shuffling");
+        if (hint) hint.innerHTML = "22장 중 <b>마음이 가는 카드 한 장</b>을 눌러 주세요.";
+      }, 820);
+    } else if (hint) {
+      hint.innerHTML = "22장 중 <b>마음이 가는 카드 한 장</b>을 눌러 주세요.";
     }
   }
 
-  function updateDrawUI() {
-    var c = $("#drawCount");
-    if (c) c.textContent = String(state.drawn.length);
-    var rb = $("#revealBtn");
-    if (rb) rb.disabled = state.drawn.length !== PICK;
+  function pick(i, btn) {
+    if (state.shuffling) return;
+    var slot = state.deck[i];
+    if (!slot || btn.classList.contains("picked")) return;
+    state.drawn = slot;
+    $all("#deck .tcard").forEach(function (c) { c.classList.remove("picked"); });
+    btn.classList.add("picked");
+    var deckEl = $("#deck");
+    if (deckEl) deckEl.classList.add("is-locked");
+    var hint = $("#pickHint");
+    if (hint) hint.textContent = "카드를 뒤집는 중…";
+    buzz(10);
+    var token = ++state.pickToken;
+    setTimeout(function () {
+      if (token !== state.pickToken) return;
+      goTo("tarot", 3);
+    }, 430);
   }
 
-  /* ---------- result ---------- */
+  /* ---------- STEP 4 · 결과 ---------- */
   var FIELD_CLOSER = {
     general: "이번 해에 무엇을 먼저 할지 하나만 정하면, 나머지는 그 결정을 따라옵니다.",
     love: "관계에서는 상대의 속도를 한 번 확인하는 것만으로 오해의 절반이 사라집니다.",
@@ -205,101 +272,104 @@
     career: "자리를 옮기는 결정보다 지금 자리에서 무엇을 남길지가 먼저입니다."
   };
 
-  function oneLineAdvice(drawn, field) {
-    var kw = drawn.map(function (d) { var o = d.card[oKey(d.reversed)]; return o.kw[0]; });
-    var rev = drawn.filter(function (d) { return d.reversed; }).length;
-    var open = "‘" + kw[0] + "’에서 시작해 ‘" + kw[1] + "’" + objParticle(kw[1]) + " 지나 ‘" + kw[2] + "’" + dirParticle(kw[2]) + " 흐르는 2027년입니다. ";
-    var closers = [
-      "세 장 모두 정방향이니, 망설이던 일을 지금 시작하기에 가장 좋은 흐름입니다.",
-      "한 장의 역방향은 잠깐의 정체를 뜻합니다. 속도보다 방향을 확인하며 가세요.",
-      "역방향이 두 장이니, 무리하게 밀기보다 정리하고 비우는 쪽이 이득입니다.",
-      "세 장 모두 역방향입니다. 올해는 새로 벌이기보다 지키고 정리하는 편이 안전합니다."
-    ];
-    return open + closers[rev] + " " + (FIELD_CLOSER[field] || FIELD_CLOSER.general);
+  function oneLineAdvice(d, field) {
+    var o = d.card[oKey(d.reversed)];
+    var kw = o.kw;
+    var lead;
+    if (d.reversed) {
+      lead = "역방향으로 나온 ‘" + d.card.name + "’는 잠시 멈추고 안을 살피라는 신호입니다. ‘" + kw[0] + "’" + gwa(kw[0]) +
+        " ‘" + kw[1] + "’" + objParticle(kw[1]) + " 곁들여 조용히 다스려 보세요.";
+    } else {
+      lead = "정방향으로 나온 ‘" + d.card.name + "’는 ‘" + kw[0] + "’" + gwa(kw[0]) + " ‘" + kw[1] + "’의 기운을 2027년 문 앞에 놓아 줍니다. ‘" +
+        kw[2] + "’" + objParticle(kw[2]) + " 챙기면 한 해가 한결 수월합니다.";
+    }
+    return lead + " " + (FIELD_CLOSER[field] || FIELD_CLOSER.general);
   }
 
-  function buildShareText(drawn, field, spread) {
-    var labels = SPREADS[spread] || SPREADS.time;
+  function buildShareText() {
+    var d = state.drawn;
+    if (!d) return "";
+    var o = d.card[oKey(d.reversed)];
+    var fLabel = fieldLabel(state.field);
     var lines = [];
-    lines.push("🎄 크리스마스 특별 타로 — 2027 정미년 " + fieldLabel(field));
-    lines.push("(" + labels.join(" · ") + ")");
+    lines.push("🎄 크리스마스 특별 타로 — 2027 정미년 " + fLabel + " 한 장 리딩");
     lines.push("");
-    drawn.forEach(function (d, i) {
-      var o = d.card[oKey(d.reversed)];
-      lines.push((i + 1) + ". " + labels[i] + " · " + d.card.name + " (" + orientWord(d.reversed) + ")");
-      lines.push("   " + o.kw.join(" · "));
-    });
+    lines.push("✦ " + d.card.name + " (" + orientWord(d.reversed) + ")");
+    lines.push("키워드: " + o.kw.join(" · "));
     lines.push("");
-    lines.push("💡 " + oneLineAdvice(drawn, field));
+    lines.push(o.text);
+    lines.push("");
+    lines.push("[" + fLabel + "에서 보면] " + (o[state.field] || o.general));
+    lines.push("💡 " + oneLineAdvice(d, state.field));
     lines.push("");
     lines.push("무료로 내 카드 뽑아보기 → " + SITE_URL);
     return lines.join("\n");
   }
 
-  function renderTarotResult(updateOnly) {
-    var box = $("#tarotResult");
-    if (!box || state.drawn.length !== PICK) return;
-    var labels = SPREADS[state.spread] || SPREADS.time;
+  function renderResult() {
+    var box = $("#resultBody");
+    var d = state.drawn;
+    if (!box || !d) return;
+    var o = d.card[oKey(d.reversed)];
+    var fm = fieldMeta(state.field);
+    var fLabel = fm.label || "2027 신년운";
+    var token = ++state.flipToken;
+
     var html = "";
-
-    html += '<div class="result-head">';
+    html += '<div class="reading-head">';
     html += '<p class="eyebrow">YOUR CHRISTMAS READING</p>';
-    html += "<h2>2027년 " + esc(fieldLabel(state.field)) + " 리딩</h2>";
-    html += "<p>" + esc(labels.join(" · ")) + " · 메이저 아르카나 3장</p>";
+    html += '<div class="flip-stage"><div class="flip-card" id="flipCard" role="img" aria-label="' +
+      esc(d.card.name) + " " + orientWord(d.reversed) + '">';
+    html += '<div class="flip-inner">';
+    html += '<div class="flip-face flip-back" aria-hidden="true"></div>';
+    html += '<div class="flip-face flip-front" aria-hidden="true">' + (d.reversed ? '<span class="rev-badge">역방향</span>' : "") +
+      '<span class="fstar">✦</span>' + cardArt(d.card) + '<span class="fname">' + esc(d.card.name) + "</span></div>";
+    html += "</div></div></div>";
+    html += '<div class="rname"><h2>' + esc(d.card.name) + '</h2><span class="ren">' + esc(d.card.en) + " · " + orientWord(d.reversed) + "</span></div>";
+    html += '<div class="rfield-wrap"><span class="rfield">' + esc(fm.icon || "✦") + " " + esc(fLabel) + " 리딩</span></div>";
     html += "</div>";
 
-    html += '<div class="rcards">';
-    state.drawn.forEach(function (d, i) {
-      html += '<div class="rcard">';
-      html += '<div class="art">' + (d.reversed ? '<span class="rev-badge">역방향</span>' : "") + cardArt(d.card) + "</div>";
-      html += '<div class="pos">' + esc(labels[i]) + "</div>";
-      html += '<div class="nm">' + esc(d.card.name) + "</div>";
-      html += '<div class="orient">' + (d.reversed ? "역방향" : "정방향") + "</div>";
-      html += "</div>";
-    });
-    html += "</div>";
-
-    /* per-card details */
-    state.drawn.forEach(function (d, i) {
-      var o = d.card[oKey(d.reversed)];
-      html += '<div class="rdetail">';
-      html += '<div class="rdetail-top"><span class="tag">' + esc(labels[i]) + '</span><h3>' + esc(d.card.name) +
-        '</h3><span class="en">' + esc(d.card.en) + " · " + orientWord(d.reversed) + "</span></div>";
-      html += '<div class="kw">' + o.kw.map(function (k) { return "<span>" + esc(k) + "</span>"; }).join("") + "</div>";
-      html += "<p>" + esc(o.text) + "</p>";
-      html += '<p class="lens"><b>' + esc(fieldLabel(state.field)) + "에서 보면</b> — " + esc(o[state.field] || o.general) + "</p>";
-      html += "</div>";
-    });
-
-    html += '<div class="advice-box"><p class="eyebrow">ONE LINE ADVICE</p><p>' +
-      esc(oneLineAdvice(state.drawn, state.field)) + "</p></div>";
-
+    html += '<div class="reading">';
+    html += '<div class="kw">' + o.kw.map(function (k) { return "<span>" + esc(k) + "</span>"; }).join("") + "</div>";
+    html += '<p class="rtext">' + esc(o.text) + "</p>";
+    html += '<p class="lens"><b>' + esc(fLabel) + "에서 보면</b> — " + esc(o[state.field] || o.general) + "</p>";
+    html += '<div class="advice-box"><p class="eyebrow">ONE LINE ADVICE</p><p>' + esc(oneLineAdvice(d, state.field)) + "</p></div>";
     html += '<div class="result-actions">';
-    html += '<button class="btn btn-primary" type="button" id="copyBtn">결과 복사하기</button>';
-    if (navigator.share) {
-      html += '<button class="btn btn-outline" type="button" id="shareBtn">공유하기</button>';
-    }
-    html += '<button class="btn btn-outline" type="button" id="againBtn">다시 뽑기</button>';
+    html += '<button class="btn btn-outline btn-sm" type="button" id="copyBtn">결과 복사하기</button>';
+    if (navigator.share) html += '<button class="btn btn-outline btn-sm" type="button" id="shareBtn">공유하기</button>';
+    html += "</div>";
+    html += '<div class="cta-mini">';
+    html += '<p class="eyebrow">HOLIDAY GIFT · DEEPER READING</p>';
+    html += "<h3>카드 한 장으로 부족하다면</h3>";
+    html += '<div class="cta-list">';
+    html += '<a class="cta-item" href="https://kmong.com/gig/926243" target="_blank" rel="noopener"><span class="cta-dot"></span><div><b>타로 78장 셀프 리딩 가이드</b><small>78장 정·역방향 해석 + 5가지 스프레드 · 41쪽 PDF · 크몽 15,000원</small></div><span class="cta-arrow">→</span></a>';
+    html += '<a class="cta-item" href="https://kmong.com/gig/926165" target="_blank" rel="noopener"><span class="cta-dot"></span><div><b>2027 정미년 12띠 총람</b><small>12띠 총운·재물·직장·연애·건강 + 월별 흐름 · 42쪽 PDF · 크몽 12,000원</small></div><span class="cta-arrow">→</span></a>';
+    html += "</div>";
+    html += '<a class="btn btn-gold btn-sm" href="https://kmong.com/@푸른연예인8381" target="_blank" rel="noopener">국내 · 크몽에서 바로 구매</a>';
+    html += '<a class="btn btn-outline btn-sm" href="https://posisthuser.gumroad.com" target="_blank" rel="noopener">해외 · 즉시 다운로드 (Gumroad · $9)</a>';
+    html += '<p class="cta-note">PDF 전자책 · 크몽 결제 후 즉시 다운로드 · 해외 결제는 Gumroad</p>';
+    html += "</div>";
     html += "</div>";
 
     box.innerHTML = html;
-    box.hidden = false;
+    box.classList.remove("is-lit");
+    box.scrollTop = 0;
 
     var copy = $("#copyBtn");
-    if (copy) copy.addEventListener("click", function () {
-      copyText(buildShareText(state.drawn, state.field, state.spread));
-    });
+    if (copy) copy.addEventListener("click", function () { copyText(buildShareText()); });
     var share = $("#shareBtn");
     if (share) share.addEventListener("click", shareResult);
-    var again = $("#againBtn");
-    if (again) again.addEventListener("click", function () {
-      buildDeck();
-      scrollToEl($("#deck"), 140);
-    });
 
-    if (!updateOnly) {
-      scrollToEl(box, 12);
-    }
+    var card = $("#flipCard");
+    setTimeout(function () {
+      if (token !== state.flipToken) return;
+      if (card) card.classList.add("is-open");
+      buzz(8);
+      setTimeout(function () {
+        if (token !== state.flipToken) return;
+        box.classList.add("is-lit");
+      }, 500);
+    }, 340);
   }
 
   /* ---------- copy / share ---------- */
@@ -324,7 +394,7 @@
     document.body.removeChild(ta);
   }
   function shareResult() {
-    var text = buildShareText(state.drawn, state.field, state.spread);
+    var text = buildShareText();
     if (navigator.share) {
       navigator.share({ title: "크리스마스 특별 타로 · 2027 신년 운세", text: text, url: SITE_URL }).catch(function () {});
     } else {
@@ -332,7 +402,7 @@
     }
   }
 
-  /* ---------- zodiac ---------- */
+  /* ---------- 12띠 운세 ---------- */
   function zodiacIndexForYear(y) {
     return ((y - 4) % 12 + 12) % 12;
   }
@@ -340,22 +410,28 @@
   function buildZodiacGrid() {
     var wrap = $("#zodiacGrid");
     if (!wrap) return;
+    wrap.innerHTML = "";
     ZODIAC.forEach(function (z, i) {
       var b = el("button", "zbtn", esc(z.name));
       b.type = "button";
       b.setAttribute("data-z", String(i));
       b.setAttribute("aria-pressed", "false");
-      b.addEventListener("click", function () {
-        Array.prototype.forEach.call(wrap.children, function (c) {
-          var on = c === b;
-          c.classList.toggle("is-active", on);
-          c.setAttribute("aria-pressed", on ? "true" : "false");
-        });
-        buzz(6);
-        renderZodiac(i);
-      });
+      b.addEventListener("click", function () { buzz(6); openZodiac(i); });
       wrap.appendChild(b);
     });
+  }
+  function syncZodiacTiles() {
+    $all("#zodiacGrid .zbtn").forEach(function (c, i) {
+      var on = i === state.zodiacIdx;
+      c.classList.toggle("is-active", on);
+      c.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  function openZodiac(i) {
+    if (!ZODIAC[i]) return;
+    state.zodiacIdx = i;
+    syncZodiacTiles();
+    goTo("zodiac", 1);
   }
 
   function zodiacShareText(z) {
@@ -374,38 +450,43 @@
 
   function renderZodiac(i) {
     var z = ZODIAC[i];
-    var box = $("#zodiacResult");
+    var box = $("#zodiacBody");
     if (!z || !box) return;
     var html = "";
     html += '<div class="zhead">';
+    html += '<p class="eyebrow">STEP 2 · ZODIAC READING</p>';
     html += '<div class="sign">2027 · 정미년 · 붉은 양의 해</div>';
     html += "<h2>" + esc(z.name) + " 2027 운세</h2>";
     html += '<div class="years">' + esc(z.years) + "년생</div>";
     html += "</div>";
-
     html += '<div class="kw">' + z.kw.map(function (k) { return "<span>" + esc(k) + "</span>"; }).join("") + "</div>";
     html += '<div class="zsummary">' + esc(z.summary) + "</div>";
-
     html += '<div class="zpoints">';
     html += '<div class="zpoint"><h4><span class="ic">◈</span>재물운</h4><p>' + esc(z.money) + "</p></div>";
     html += '<div class="zpoint"><h4><span class="ic">♡</span>연애·인간관계</h4><p>' + esc(z.love) + "</p></div>";
     html += '<div class="zpoint"><h4><span class="ic">⌘</span>직장·일</h4><p>' + esc(z.work) + "</p></div>";
     html += "</div>";
-
     html += '<div class="zluck">';
     html += '<div><small>LUCKY COLOR</small><b><span class="swatch" style="background:' + esc(z.hex) + '"></span>' + esc(z.color) + "</b></div>";
     html += '<div><small>LUCKY NUMBER</small><b>' + esc(z.number) + "</b></div>";
     html += "</div>";
-
     html += '<div class="advice-box"><p class="eyebrow">ONE LINE ADVICE</p><p>' + esc(z.advice) + "</p></div>";
-
     html += '<div class="result-actions">';
-    html += '<button class="btn btn-primary" type="button" id="zCopy">내 띠 운세 복사하기</button>';
-    if (navigator.share) html += '<button class="btn btn-outline" type="button" id="zShare">공유하기</button>';
+    html += '<button class="btn btn-outline btn-sm" type="button" id="zCopy">내 띠 운세 복사하기</button>';
+    if (navigator.share) html += '<button class="btn btn-outline btn-sm" type="button" id="zShare">공유하기</button>';
     html += "</div>";
-
+    html += '<div class="cta-mini">';
+    html += '<p class="eyebrow">HOLIDAY GIFT</p>';
+    html += "<h3>2027 정미년, 띠별 총람으로 더 자세히</h3>";
+    html += '<div class="cta-list">';
+    html += '<a class="cta-item" href="https://kmong.com/gig/926165" target="_blank" rel="noopener"><span class="cta-dot"></span><div><b>2027 정미년 12띠 총람</b><small>12띠별 총운·재물·직장·연애·건강 + 월별 흐름 · 42쪽 PDF · 크몽 12,000원</small></div><span class="cta-arrow">→</span></a>';
+    html += '<a class="cta-item" href="https://kmong.com/gig/926243" target="_blank" rel="noopener"><span class="cta-dot"></span><div><b>타로 78장 셀프 리딩 가이드</b><small>78장 정·역방향 해석 + 5가지 스프레드 · 41쪽 PDF · 크몽 15,000원</small></div><span class="cta-arrow">→</span></a>';
+    html += "</div>";
+    html += '<a class="btn btn-gold btn-sm" href="https://kmong.com/@푸른연예인8381" target="_blank" rel="noopener">국내 · 크몽에서 바로 구매</a>';
+    html += '<a class="btn btn-outline btn-sm" href="https://posisthuser.gumroad.com" target="_blank" rel="noopener">해외 · 즉시 다운로드 (Gumroad · $9)</a>';
+    html += "</div>";
     box.innerHTML = html;
-    box.hidden = false;
+    box.scrollTop = 0;
 
     var c = $("#zCopy");
     if (c) c.addEventListener("click", function () { copyText(zodiacShareText(z)); });
@@ -413,8 +494,6 @@
     if (s) s.addEventListener("click", function () {
       navigator.share({ title: "2027 " + z.name + " 운세", text: zodiacShareText(z), url: SITE_URL }).catch(function () {});
     });
-
-    scrollToEl(box, 12);
   }
 
   function bindYear() {
@@ -431,13 +510,7 @@
       var idx = zodiacIndexForYear(v);
       var note = $("#yearNote");
       if (note) note.textContent = v + "년생은 " + ZODIAC[idx].name + "입니다.";
-      var wrap = $("#zodiacGrid");
-      if (wrap) Array.prototype.forEach.call(wrap.children, function (c, i) {
-        var on = i === idx;
-        c.classList.toggle("is-active", on);
-        c.setAttribute("aria-pressed", on ? "true" : "false");
-      });
-      renderZodiac(idx);
+      openZodiac(idx);
     }
     btn.addEventListener("click", run);
     input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); run(); } });
@@ -449,18 +522,19 @@
   /* ---------- snow (가벼운 눈송이 캔버스) ---------- */
   function initSnow() {
     var cv = document.getElementById("snow");
-    if (!cv || !cv.getContext) return;
+    var host = document.getElementById("app");
+    if (!cv || !cv.getContext || !host) return;
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var ctx = cv.getContext("2d");
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var w = 0, h = 0, flakes = [], last = 0, raf = 0;
 
-    function count() { return (document.documentElement.clientWidth || window.innerWidth) < 520 ? 18 : 34; }
+    function count() { return w < 520 ? 18 : 30; }
     function size() {
-      w = document.documentElement.clientWidth || window.innerWidth;
-      h = window.innerHeight || document.documentElement.clientHeight;
-      cv.width = Math.round(w * dpr);
-      cv.height = Math.round(h * dpr);
+      w = host.clientWidth || 390;
+      h = host.clientHeight || 700;
+      cv.width = Math.max(1, Math.round(w * dpr));
+      cv.height = Math.max(1, Math.round(h * dpr));
       cv.style.width = w + "px";
       cv.style.height = h + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -506,34 +580,44 @@
     make();
     start();
     var rt = 0;
-    window.addEventListener("resize", function () {
+    function refresh() {
       clearTimeout(rt);
-      rt = setTimeout(function () { size(); make(); }, 150);
-    });
+      rt = setTimeout(function () { size(); make(); }, 140);
+    }
+    window.addEventListener("resize", refresh);
+    if (window.ResizeObserver) {
+      try { new ResizeObserver(refresh).observe(host); } catch (e) {}
+    }
     document.addEventListener("visibilitychange", function () { if (!document.hidden) start(); });
   }
 
   /* ---------- init ---------- */
   function init() {
     initSnow();
-    buildFieldChips();
-    buildSpread();
-    buildDeck();
+    buildFieldList();
     buildZodiacGrid();
     bindYear();
+    updateChrome();
 
-    var reveal = $("#revealBtn");
-    if (reveal) reveal.addEventListener("click", function () { renderTarotResult(false); });
+    var startBtn = $("#startBtn");
+    if (startBtn) startBtn.addEventListener("click", function () { buzz(6); goTo("tarot", 1); });
+    var zodiacEntry = $("#zodiacEntry");
+    if (zodiacEntry) zodiacEntry.addEventListener("click", function () { buzz(6); goTo("zodiac", 0); });
+    var backBtn = $("#backBtn");
+    if (backBtn) backBtn.addEventListener("click", goBack);
+    var toPick = $("#toPickBtn");
+    if (toPick) toPick.addEventListener("click", function () { goTo("tarot", 2); });
     var reset = $("#resetDraw");
     if (reset) reset.addEventListener("click", function () {
-      buildDeck();
+      buildDeck(true);
       toast("카드를 다시 섞었어요.");
     });
+    var again = $("#againBtn");
+    if (again) again.addEventListener("click", function () { goTo("tarot", 1); });
+    var zAgain = $("#zAgainBtn");
+    if (zAgain) zAgain.addEventListener("click", function () { goTo("zodiac", 0, { dir: "back" }); });
 
-    if (location.hash === "#zodiac") {
-      var t = document.querySelector('.tab[data-tab="zodiac"]');
-      if (t) t.click();
-    }
+    if (location.hash === "#zodiac") goTo("zodiac", 0);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
