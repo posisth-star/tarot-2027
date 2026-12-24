@@ -59,7 +59,7 @@ body::before{
 }
 @keyframes twinkle{from{opacity:.5}to{opacity:.95}}
 /* 부드러운 눈송이 캔버스 */
-.snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
 .defs{position:absolute;width:0;height:0;overflow:hidden}
 
 /* ---------- fairy lights ---------- */
@@ -127,10 +127,10 @@ main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 18px 60
 .holly-divider circle{fill:#c22a3f;stroke:none}
 .holly-divider .leaf{stroke:rgba(147,227,179,.75)}
 .hero-copy{color:#d9d1b9;font-size:14.5px;line-height:1.75;margin:0 0 18px}
-.hero-chips{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.hero-chips{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
 .hero-chips span{
-  font-size:11.5px;letter-spacing:.04em;color:var(--gold-bright);
-  border:1px solid var(--line);border-radius:999px;padding:5px 12px;
+  font-size:11px;letter-spacing:.03em;color:var(--gold-bright);
+  border:1px solid var(--line);border-radius:999px;padding:5px 10px;
   background:rgba(226,184,98,.07);
 }
 .hero-chips span:first-child{

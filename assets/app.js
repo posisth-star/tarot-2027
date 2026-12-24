@@ -455,9 +455,9 @@
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var w = 0, h = 0, flakes = [], last = 0, raf = 0;
 
-    function count() { return (window.innerWidth || document.documentElement.clientWidth) < 520 ? 18 : 34; }
+    function count() { return (document.documentElement.clientWidth || window.innerWidth) < 520 ? 18 : 34; }
     function size() {
-      w = window.innerWidth || document.documentElement.clientWidth;
+      w = document.documentElement.clientWidth || window.innerWidth;
       h = window.innerHeight || document.documentElement.clientHeight;
       cv.width = Math.round(w * dpr);
       cv.height = Math.round(h * dpr);
